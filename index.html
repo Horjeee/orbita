@@ -2,7 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Trazo" />
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link rel="icon" type="image/png" href="icon.png" />
   <title>Trazo — Tu Día en Calma</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -72,67 +79,41 @@
       scrollbar-width: none;
     }
 
-    /* Marco iPhone minimalista */
+    /* App a pantalla completa nativa (sin marco iPhone simulado) */
     .phone-stage {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 16px;
-      transition: padding 0.35s var(--spring);
+      padding: 0;
+      background-color: var(--bg-app);
     }
 
     .phone-frame {
       position: relative;
-      width: 390px;
-      max-width: 100%;
-      height: min(844px, 100%);
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
       background-color: var(--bg-app);
-      border-radius: 48px;
-      border: 8px solid #1C1B19;
-      box-shadow:
-        0 30px 70px rgba(28, 27, 25, 0.16),
-        0 0 0 1px rgba(255, 255, 255, 0.45) inset;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: all 0.35s var(--spring);
     }
 
-    html.dark .phone-frame {
-      border-color: #2B2A26;
-      box-shadow:
-        0 32px 80px rgba(0, 0, 0, 0.65),
-        0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
     }
 
-    /* Modo Pantalla Completa o Móvil */
-    body.fullscreen-mode .phone-stage {
-      padding: 0;
-    }
-    body.fullscreen-mode .phone-frame {
-      width: 100%;
-      height: 100%;
-      border-radius: 0;
-      border-width: 0;
-      box-shadow: none;
+    .safe-bottom-nav {
+      bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px));
     }
 
-    @media (max-width: 480px) {
-      .phone-stage {
-        padding: 0;
-      }
-      .phone-frame {
-        width: 100%;
-        height: 100%;
-        border-radius: 0;
-        border-width: 0;
-        box-shadow: none;
-      }
-      #fullscreen-toggle-btn {
-        display: none !important;
-      }
+    .safe-bottom-fab {
+      bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
     }
 
     /* Superficie limpia tipo papel */
@@ -197,44 +178,11 @@
   </style>
 </head>
 <body>
-  <!-- Botón exterior discreto para alternar vista Pantalla Completa en escritorio -->
-  <button id="fullscreen-toggle-btn" onclick="toggleFullscreenMode()"
-    class="fixed top-4 right-4 z-50 px-3 py-1.5 rounded-full text-xs font-medium surface-card shadow-sm hover:opacity-90 transition flex items-center gap-1.5"
-    style="color: var(--text-secondary);">
-    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
-    </svg>
-    <span id="fullscreen-btn-label">Pantalla completa</span>
-  </button>
-
   <div class="phone-stage">
     <div class="phone-frame">
 
-      <!-- BARRA DE ESTADO ESTILO IPHONE -->
-      <header class="shrink-0 px-6 pt-3 pb-2 flex items-center justify-between select-none relative z-20">
-        <span id="status-clock" class="text-[13px] font-semibold tabular-nums tracking-tight">09:41</span>
-
-        <!-- Dynamic Island minimalista -->
-        <div class="w-[84px] h-[22px] rounded-full bg-[#141413] dark:bg-black flex items-center justify-end pr-2">
-          <span class="w-2 h-2 rounded-full bg-[#242422] border border-[#343430]"></span>
-        </div>
-
-        <!-- Iconos de señal y batería -->
-        <div class="flex items-center gap-1.5" style="color: var(--text-primary);">
-          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-            <rect x="2" y="14" width="3" height="6" rx="1"/>
-            <rect x="7" y="11" width="3" height="9" rx="1"/>
-            <rect x="12" y="8" width="3" height="12" rx="1"/>
-            <rect x="17" y="5" width="3" height="15" rx="1" opacity="0.35"/>
-          </svg>
-          <div class="w-5 h-2.5 rounded-[4px] border border-current p-[1.5px] flex items-center">
-            <div class="w-3/4 h-full rounded-[2px] bg-current"></div>
-          </div>
-        </div>
-      </header>
-
       <!-- Toast minimalista -->
-      <div id="toast" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-300">
+      <div id="toast" class="pointer-events-none fixed top-[max(16px,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-300">
         <div class="px-4 py-2 rounded-full bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] text-xs font-medium shadow-lg whitespace-nowrap">
           <span id="toast-text">Guardado</span>
         </div>
@@ -242,7 +190,7 @@
 
       <!-- Banner de Notificación estilo iOS -->
       <div id="ios-notif-banner" onclick="hideIosBanner()"
-        class="ios-notif-banner absolute top-11 left-3.5 right-3.5 z-50 rounded-[24px] p-3.5 cursor-pointer -translate-y-[140%] opacity-0 pointer-events-none">
+        class="ios-notif-banner absolute top-[max(12px,env(safe-area-inset-top))] left-3.5 right-3.5 z-50 rounded-[24px] p-3.5 cursor-pointer -translate-y-[140%] opacity-0 pointer-events-none">
         <div class="flex items-start gap-3">
           <div class="w-9 h-9 rounded-xl bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -264,7 +212,7 @@
         <div id="views-track" class="views-track is-snapping">
 
           <!-- ==================== VISTA 1: DÍA ==================== -->
-          <section id="view-dia" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-4">
+          <section id="view-dia" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 safe-top pb-28 space-y-4">
 
             <!-- Cabecera Editorial -->
             <div class="flex items-start justify-between pt-1">
@@ -348,7 +296,7 @@
           </section>
 
           <!-- ==================== VISTA 2: BANDEJA ==================== -->
-          <section id="view-bandeja" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-4">
+          <section id="view-bandeja" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 safe-top pb-28 space-y-4">
             <div class="pt-1 flex items-end justify-between">
               <div>
                 <p class="text-xs font-medium" style="color: var(--text-secondary);">Sin hora asignada</p>
@@ -395,7 +343,7 @@
           </section>
 
           <!-- ==================== VISTA 3: ENFOQUE ==================== -->
-          <section id="view-enfoque" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-6">
+          <section id="view-enfoque" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 safe-top pb-28 space-y-6">
             <div class="pt-1">
               <p class="text-xs font-medium" style="color: var(--text-secondary);">Modo Zen</p>
               <h2 class="text-[22px] font-semibold tracking-tight leading-tight mt-0.5">Enfoque</h2>
@@ -449,14 +397,14 @@
 
       <!-- BOTÓN FLOTANTE "+" EN CARBÓN -->
       <button onclick="openBlockSheet()" aria-label="Añadir bloque"
-        class="absolute right-5 bottom-[86px] z-30 w-12 h-12 rounded-full bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] shadow-lg flex items-center justify-center active:scale-90 transition">
+        class="safe-bottom-fab absolute right-5 z-30 w-12 h-12 rounded-full bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] shadow-lg flex items-center justify-center active:scale-90 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
         </svg>
       </button>
 
       <!-- NAVEGACIÓN INFERIOR FLOTANTE -->
-      <nav class="absolute bottom-5 left-5 right-5 z-30 glass-nav rounded-full p-1.5 flex items-center justify-between">
+      <nav class="safe-bottom-nav absolute left-5 right-5 z-30 glass-nav rounded-full p-1.5 flex items-center justify-between">
         <button data-view="dia" onclick="switchView('dia')"
           class="nav-item flex-1 py-2 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
