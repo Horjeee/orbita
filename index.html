@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Trazo — Tu Día en Calma</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-outer: #ECEAE4;
+      --bg-app: #F8F7F4;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1EFEA;
+      --border-subtle: #E6E3DC;
+      --text-primary: #1C1B19;
+      --text-secondary: #75726B;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark {
+      --bg-outer: #0B0B0A;
+      --bg-app: #141413;
+      --bg-card: #1D1C1A;
+      --bg-subtle: #252421;
+      --border-subtle: #2C2B27;
+      --text-primary: #F3F2EE;
+      --text-secondary: #9A968E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Marco iPhone minimalista */
+    .phone-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: padding 0.35s var(--spring);
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 390px;
+      max-width: 100%;
+      height: min(844px, 100%);
+      background-color: var(--bg-app);
+      border-radius: 48px;
+      border: 8px solid #1C1B19;
+      box-shadow:
+        0 30px 70px rgba(28, 27, 25, 0.16),
+        0 0 0 1px rgba(255, 255, 255, 0.45) inset;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.35s var(--spring);
+    }
+
+    html.dark .phone-frame {
+      border-color: #2B2A26;
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+    }
+
+    /* Modo Pantalla Completa o Móvil */
+    body.fullscreen-mode .phone-stage {
+      padding: 0;
+    }
+    body.fullscreen-mode .phone-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border-width: 0;
+      box-shadow: none;
+    }
+
+    @media (max-width: 480px) {
+      .phone-stage {
+        padding: 0;
+      }
+      .phone-frame {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        border-width: 0;
+        box-shadow: none;
+      }
+      #fullscreen-toggle-btn {
+        display: none !important;
+      }
+    }
+
+    /* Superficie limpia tipo papel */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Barra inferior flotante traslúcida */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(28, 27, 25, 0.08);
+    }
+    html.dark .glass-nav {
+      background: rgba(29, 28, 26, 0.84);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Animación de hojas inferiores (Bottom Sheets) */
+    .sheet-panel {
+      transition: transform 0.34s var(--spring);
+    }
+
+    /* Pulso muy sutil para la hora actual */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.65; }
+    }
+    .now-dot {
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Carrusel interactivo 1:1 entre pestañas */
+    .views-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      will-change: transform;
+      touch-action: pan-y;
+    }
+    .views-track.is-snapping {
+      transition: transform 0.42s var(--spring);
+    }
+
+    /* Banner de notificación estilo iOS */
+    .ios-notif-banner {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(230, 227, 220, 0.95);
+      box-shadow: 0 14px 36px rgba(28, 27, 25, 0.14);
+      transition: transform 0.45s var(--spring), opacity 0.3s ease;
+    }
+    html.dark .ios-notif-banner {
+      background: rgba(34, 33, 31, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <!-- Botón exterior discreto para alternar vista Pantalla Completa en escritorio -->
+  <button id="fullscreen-toggle-btn" onclick="toggleFullscreenMode()"
+    class="fixed top-4 right-4 z-50 px-3 py-1.5 rounded-full text-xs font-medium surface-card shadow-sm hover:opacity-90 transition flex items-center gap-1.5"
+    style="color: var(--text-secondary);">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+    </svg>
+    <span id="fullscreen-btn-label">Pantalla completa</span>
+  </button>
+
+  <div class="phone-stage">
+    <div class="phone-frame">
+
+      <!-- BARRA DE ESTADO ESTILO IPHONE -->
+      <header class="shrink-0 px-6 pt-3 pb-2 flex items-center justify-between select-none relative z-20">
+        <span id="status-clock" class="text-[13px] font-semibold tabular-nums tracking-tight">09:41</span>
+
+        <!-- Dynamic Island minimalista -->
+        <div class="w-[84px] h-[22px] rounded-full bg-[#141413] dark:bg-black flex items-center justify-end pr-2">
+          <span class="w-2 h-2 rounded-full bg-[#242422] border border-[#343430]"></span>
+        </div>
+
+        <!-- Iconos de señal y batería -->
+        <div class="flex items-center gap-1.5" style="color: var(--text-primary);">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <rect x="2" y="14" width="3" height="6" rx="1"/>
+            <rect x="7" y="11" width="3" height="9" rx="1"/>
+            <rect x="12" y="8" width="3" height="12" rx="1"/>
+            <rect x="17" y="5" width="3" height="15" rx="1" opacity="0.35"/>
+          </svg>
+          <div class="w-5 h-2.5 rounded-[4px] border border-current p-[1.5px] flex items-center">
+            <div class="w-3/4 h-full rounded-[2px] bg-current"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Toast minimalista -->
+      <div id="toast" class="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-2 transition-all duration-300">
+        <div class="px-4 py-2 rounded-full bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] text-xs font-medium shadow-lg whitespace-nowrap">
+          <span id="toast-text">Guardado</span>
+        </div>
+      </div>
+
+      <!-- Banner de Notificación estilo iOS -->
+      <div id="ios-notif-banner" onclick="hideIosBanner()"
+        class="ios-notif-banner absolute top-11 left-3.5 right-3.5 z-50 rounded-[24px] p-3.5 cursor-pointer -translate-y-[140%] opacity-0 pointer-events-none">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 10-12 0c0 7-3 7-3 7h18s-3 0-3-7M13.73 21a2 2 0 01-3.46 0"/>
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span id="ios-notif-title" class="text-xs font-semibold tracking-tight truncate">Trazo · Tu día</span>
+              <span class="text-[10px] shrink-0" style="color: var(--text-secondary);">ahora</span>
+            </div>
+            <p id="ios-notif-body" class="text-xs leading-snug mt-0.5" style="color: var(--text-secondary);"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENIDO PRINCIPAL (CARRUSEL DESLIZABLE 1:1 ENTRE PESTAÑAS) -->
+      <main id="main-viewport" class="flex-1 overflow-hidden relative">
+        <div id="views-track" class="views-track is-snapping">
+
+          <!-- ==================== VISTA 1: DÍA ==================== -->
+          <section id="view-dia" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-4">
+
+            <!-- Cabecera Editorial -->
+            <div class="flex items-start justify-between pt-1">
+              <div>
+                <p id="greeting-label" class="text-xs font-medium" style="color: var(--text-secondary);">Buenos días</p>
+                <h1 id="month-year-label" class="text-[22px] font-semibold tracking-tight leading-tight mt-0.5">Trazo</h1>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <!-- Resumen Diario / Notificaciones -->
+                <button onclick="openNotifSheet()" title="Resumen diario"
+                  class="relative w-8 h-8 rounded-full surface-card flex items-center justify-center transition active:scale-90" style="color: var(--text-secondary);">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 10-12 0c0 7-3 7-3 7h18s-3 0-3-7M13.73 21a2 2 0 01-3.46 0"/>
+                  </svg>
+                  <span id="notif-active-dot" class="hidden absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#6B8E78]"></span>
+                </button>
+                <!-- Alternar Modo Claro / Oscuro -->
+                <button onclick="toggleTheme()" title="Cambiar tema"
+                  class="w-8 h-8 rounded-full surface-card flex items-center justify-center transition active:scale-90" style="color: var(--text-secondary);">
+                  <svg id="theme-icon-svg" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                  </svg>
+                </button>
+                <!-- Menú rápido -->
+                <div class="relative">
+                  <button onclick="toggleQuickMenu(event)" title="Opciones"
+                    class="w-8 h-8 rounded-full surface-card flex items-center justify-center transition active:scale-90" style="color: var(--text-secondary);">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                      <circle cx="12" cy="5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="19" r="1" fill="currentColor"/>
+                    </svg>
+                  </button>
+                  <div id="quick-menu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl surface-card shadow-lg py-1.5 z-40 text-xs">
+                    <button onclick="clearSelectedDay()" class="w-full px-3.5 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5 transition" style="color: var(--text-primary);">Limpiar este día</button>
+                    <button onclick="restoreSampleData()" class="w-full px-3.5 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5 transition" style="color: var(--text-secondary);">Restaurar ejemplo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Navegación de Semanas + Tira de 7 Días (deslizable) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span id="week-context-label" class="text-xs font-medium" style="color: var(--text-secondary);">Esta semana</span>
+                  <button id="jump-today-btn" onclick="jumpToToday()"
+                    class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] active:scale-95 transition">
+                    Hoy
+                  </button>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="changeWeek(-1)" aria-label="Semana anterior"
+                    class="w-7 h-7 rounded-full surface-card flex items-center justify-center active:scale-90 transition" style="color: var(--text-secondary);">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+                    </svg>
+                  </button>
+                  <button onclick="changeWeek(1)" aria-label="Semana siguiente"
+                    class="w-7 h-7 rounded-full surface-card flex items-center justify-center active:scale-90 transition" style="color: var(--text-secondary);">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tira de días con soporte swipe -->
+              <div id="week-strip" class="grid grid-cols-7 gap-1.5 select-none cursor-grab active:cursor-grabbing">
+                <!-- Generado dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Cápsula discreta "Ahora" / "Siguiente" -->
+            <div id="now-capsule" class="surface-card rounded-2xl p-3.5 transition-all">
+              <!-- Generado dinámicamente -->
+            </div>
+
+            <!-- Línea de Tiempo Visual por Horas -->
+            <div id="timeline-wrapper" class="relative pt-1 pb-4">
+              <!-- Generado dinámicamente -->
+            </div>
+          </section>
+
+          <!-- ==================== VISTA 2: BANDEJA ==================== -->
+          <section id="view-bandeja" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-4">
+            <div class="pt-1 flex items-end justify-between">
+              <div>
+                <p class="text-xs font-medium" style="color: var(--text-secondary);">Sin hora asignada</p>
+                <h2 class="text-[22px] font-semibold tracking-tight leading-tight mt-0.5">Bandeja</h2>
+              </div>
+              <span id="inbox-count-badge" class="text-xs font-medium tabular-nums px-2.5 py-1 rounded-full surface-card" style="color: var(--text-secondary);">0 tareas</span>
+            </div>
+
+            <!-- Explicación breve y limpia -->
+            <div class="rounded-2xl p-3.5 border border-[var(--border-subtle)] text-xs leading-relaxed" style="background-color: var(--bg-subtle); color: var(--text-secondary);">
+              Tu descarga mental: apunta aquí lo que tienes pendiente sin ensuciar tu horario. Cuando quieras hacerlo, pulsa <strong style="color: var(--text-primary);">Auto-programar</strong> y Trazo lo colocará en el mejor hueco libre respetando tus descansos.
+            </div>
+
+            <!-- Formulario rápido para añadir a Bandeja -->
+            <form onsubmit="addInboxTask(event)" class="surface-card rounded-2xl p-3 space-y-2.5">
+              <input id="inbox-input" type="text" placeholder="Ej. Repasar tema 4, comprar café..."
+                class="w-full bg-transparent text-sm outline-none placeholder:text-[#9A968E]" />
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
+                <div class="flex items-center gap-1.5">
+                  <select id="inbox-cat" class="text-[11px] font-medium rounded-lg px-2 py-1 border border-[var(--border-subtle)] bg-transparent outline-none" style="color: var(--text-secondary);">
+                    <option value="estudio">Estudio</option>
+                    <option value="trabajo">Trabajo</option>
+                    <option value="personal">Personal</option>
+                    <option value="salud">Salud</option>
+                  </select>
+                  <select id="inbox-dur" class="text-[11px] font-medium rounded-lg px-2 py-1 border border-[var(--border-subtle)] bg-transparent outline-none tabular-nums" style="color: var(--text-secondary);">
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60" selected>1 h</option>
+                    <option value="90">1h 30m</option>
+                  </select>
+                </div>
+                <button type="submit"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] active:scale-95 transition">
+                  Guardar
+                </button>
+              </div>
+            </form>
+
+            <!-- Lista de tareas en Bandeja -->
+            <div id="inbox-list" class="space-y-2">
+              <!-- Dinámico -->
+            </div>
+          </section>
+
+          <!-- ==================== VISTA 3: ENFOQUE ==================== -->
+          <section id="view-enfoque" class="w-full shrink-0 h-full overflow-y-auto no-scrollbar px-5 pt-2 pb-28 space-y-6">
+            <div class="pt-1">
+              <p class="text-xs font-medium" style="color: var(--text-secondary);">Modo Zen</p>
+              <h2 class="text-[22px] font-semibold tracking-tight leading-tight mt-0.5">Enfoque</h2>
+            </div>
+
+            <!-- Tarjeta del Temporizador -->
+            <div class="surface-card rounded-3xl p-6 flex flex-col items-center text-center space-y-5">
+              <div class="space-y-1">
+                <span class="text-[11px] uppercase tracking-wider font-medium" style="color: var(--text-secondary);">Sesión actual</span>
+                <p id="focus-task-title" class="text-sm font-semibold">Bloque de concentración</p>
+              </div>
+
+              <!-- Anillo Circular Minimalista -->
+              <div class="relative w-52 h-52 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="88" fill="none" stroke="var(--border-subtle)" stroke-width="5" />
+                  <circle id="focus-ring-progress" cx="100" cy="100" r="88" fill="none" stroke="#6B8E78" stroke-width="5"
+                    stroke-linecap="round" stroke-dasharray="552.92" stroke-dashoffset="0"
+                    style="transition: stroke-dashoffset 0.6s linear;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="focus-timer-display" class="text-[42px] font-light tracking-tight tabular-nums">25:00</span>
+                  <span id="focus-status-label" class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Listo para empezar</span>
+                </div>
+              </div>
+
+              <!-- Presets de duración -->
+              <div class="flex items-center gap-2">
+                <button onclick="setFocusMinutes(15)" class="focus-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-subtle)] transition" data-min="15">15m</button>
+                <button onclick="setFocusMinutes(25)" class="focus-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-subtle)] transition" data-min="25">25m</button>
+                <button onclick="setFocusMinutes(45)" class="focus-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-subtle)] transition" data-min="45">45m</button>
+                <button onclick="setFocusMinutes(60)" class="focus-preset-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-subtle)] transition" data-min="60">60m</button>
+              </div>
+
+              <!-- Controles -->
+              <div class="flex items-center gap-2.5 w-full">
+                <button id="focus-toggle-btn" onclick="toggleFocusTimer()"
+                  class="flex-1 py-3 rounded-2xl text-sm font-medium bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] active:scale-[0.98] transition">
+                  Iniciar
+                </button>
+                <button onclick="resetFocusTimer()"
+                  class="px-4 py-3 rounded-2xl text-sm font-medium border border-[var(--border-subtle)] active:scale-[0.98] transition" style="color: var(--text-secondary);">
+                  Reiniciar
+                </button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- BOTÓN FLOTANTE "+" EN CARBÓN -->
+      <button onclick="openBlockSheet()" aria-label="Añadir bloque"
+        class="absolute right-5 bottom-[86px] z-30 w-12 h-12 rounded-full bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] shadow-lg flex items-center justify-center active:scale-90 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+
+      <!-- NAVEGACIÓN INFERIOR FLOTANTE -->
+      <nav class="absolute bottom-5 left-5 right-5 z-30 glass-nav rounded-full p-1.5 flex items-center justify-between">
+        <button data-view="dia" onclick="switchView('dia')"
+          class="nav-item flex-1 py-2 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>
+          </svg>
+          <span>Día</span>
+        </button>
+        <button data-view="bandeja" onclick="switchView('bandeja')"
+          class="nav-item flex-1 py-2 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 13h4l2 3h4l2-3h4M5 6h14l2 7v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5l2-7z"/>
+          </svg>
+          <span>Bandeja</span>
+        </button>
+        <button data-view="enfoque" onclick="switchView('enfoque')"
+          class="nav-item flex-1 py-2 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
+          </svg>
+          <span>Enfoque</span>
+        </button>
+      </nav>
+
+      <!-- ==================== BOTTOM SHEET: CREAR / EDITAR BLOQUE ==================== -->
+      <div id="sheet-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+        <div onclick="closeBlockSheet()" class="absolute inset-0 bg-black/30 backdrop-blur-[2px]"></div>
+        <div id="sheet-panel" class="sheet-panel relative z-10 rounded-t-[30px] p-5 pb-8 max-h-[88%] overflow-y-auto no-scrollbar translate-y-full border-t border-[var(--border-subtle)]" style="background-color: var(--bg-card);">
+          <div class="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto mb-3"></div>
+
+          <div class="flex items-center justify-between mb-4">
+            <h3 id="sheet-title" class="text-base font-semibold tracking-tight">Nuevo bloque</h3>
+            <div class="flex items-center gap-1.5">
+              <button id="sheet-dup-btn" type="button" onclick="duplicateBlockToTomorrow()" class="hidden px-2.5 py-1 rounded-full text-[11px] font-medium border border-[var(--border-subtle)]" style="color: var(--text-secondary);">Mañana</button>
+              <button id="sheet-del-btn" type="button" onclick="deleteEditingBlock()" class="hidden px-2.5 py-1 rounded-full text-[11px] font-medium text-[#C45B4B] border border-[#C45B4B]/30">Eliminar</button>
+              <button type="button" onclick="closeBlockSheet()" class="w-7 h-7 rounded-full flex items-center justify-center text-xs border border-[var(--border-subtle)]" style="color: var(--text-secondary);">✕</button>
+            </div>
+          </div>
+
+          <form id="block-form" onsubmit="saveBlockForm(event)" class="space-y-3.5">
+            <!-- Título -->
+            <div>
+              <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">¿Qué vas a hacer?</label>
+              <input id="f-title" type="text" required placeholder="Ej. Estudiar cálculo, Gimnasio, Leer..."
+                class="w-full px-3.5 py-2.5 rounded-2xl text-sm border border-[var(--border-subtle)] bg-transparent outline-none focus:border-[#6B8E78]" />
+            </div>
+
+            <!-- Categoría -->
+            <div>
+              <label class="block text-[11px] font-medium mb-1.5" style="color: var(--text-secondary);">Categoría</label>
+              <div id="cat-picker" class="flex flex-wrap gap-1.5">
+                <!-- Botones dinámicos -->
+              </div>
+            </div>
+
+            <!-- Botón de Ubicación Inteligente -->
+            <div class="rounded-2xl p-3 border border-[var(--border-subtle)] space-y-2" style="background-color: var(--bg-app);">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium" style="color: var(--text-secondary);">Asistente de huecos</span>
+                <button type="button" onclick="suggestSmartSlot()"
+                  class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-[#6B8E78]/15 text-[#4E705B] dark:text-[#96BA9F] hover:bg-[#6B8E78]/25 active:scale-95 transition flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3z"/>
+                  </svg>
+                  <span id="smart-btn-label">Ubicar inteligentemente</span>
+                </button>
+              </div>
+              <div id="smart-hint-box" class="hidden text-[11px] leading-snug pt-1 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2" style="color: var(--text-secondary);">
+                <span id="smart-hint-text"></span>
+                <button id="smart-alt-btn" type="button" onclick="cycleSmartSuggestion()" class="shrink-0 underline font-medium" style="color: var(--text-primary);">Ver otro hueco</button>
+              </div>
+            </div>
+
+            <!-- Fecha, Hora y Duración -->
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Día</label>
+                <input id="f-date" type="date" required
+                  class="w-full px-2.5 py-2 rounded-xl text-xs font-medium border border-[var(--border-subtle)] bg-transparent outline-none tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Inicio</label>
+                <input id="f-start" type="time" required
+                  class="w-full px-2.5 py-2 rounded-xl text-xs font-medium border border-[var(--border-subtle)] bg-transparent outline-none tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Duración</label>
+                <select id="f-duration"
+                  class="w-full px-2.5 py-2 rounded-xl text-xs font-medium border border-[var(--border-subtle)] bg-transparent outline-none tabular-nums">
+                  <option value="15">15 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60" selected>1 hora</option>
+                  <option value="90">1h 30m</option>
+                  <option value="120">2 horas</option>
+                  <option value="180">3 horas</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Subtareas / Notas -->
+            <div>
+              <label class="block text-[11px] font-medium mb-1" style="color: var(--text-secondary);">Subtareas (una por línea, opcional)</label>
+              <textarea id="f-subtasks" rows="2" placeholder="Ej. Leer resumen&#10;Hacer 3 ejercicios"
+                class="w-full px-3.5 py-2 rounded-2xl text-xs border border-[var(--border-subtle)] bg-transparent outline-none resize-none focus:border-[#6B8E78]"></textarea>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 rounded-2xl text-sm font-medium bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] active:scale-[0.98] transition">
+              Guardar bloque
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: RESUMEN DIARIO Y NOTIFICACIONES ==================== -->
+      <div id="notif-modal" class="hidden absolute inset-0 z-50 flex flex-col justify-end">
+        <div onclick="closeNotifSheet()" class="absolute inset-0 bg-black/30 backdrop-blur-[2px]"></div>
+        <div id="notif-panel" class="sheet-panel relative z-10 rounded-t-[30px] p-5 pb-8 max-h-[86%] overflow-y-auto no-scrollbar translate-y-full border-t border-[var(--border-subtle)] space-y-4" style="background-color: var(--bg-card);">
+          <div class="w-9 h-1 rounded-full bg-black/15 dark:bg-white/20 mx-auto mb-2"></div>
+
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-semibold tracking-tight">Resumen diario</h3>
+              <p class="text-[11px]" style="color: var(--text-secondary);">Recibe tu plan del día a la hora que elijas</p>
+            </div>
+            <button onclick="closeNotifSheet()" class="w-7 h-7 rounded-full flex items-center justify-center text-xs border border-[var(--border-subtle)]" style="color: var(--text-secondary);">✕</button>
+          </div>
+
+          <!-- Interruptor Activar + Selector de Hora -->
+          <div class="rounded-2xl p-3.5 border border-[var(--border-subtle)] space-y-3" style="background-color: var(--bg-app);">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-medium">Activar aviso diario</span>
+              <button id="notif-toggle-switch" type="button" onclick="toggleDailyNotif()"
+                class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 flex items-center bg-[#D8D5CE] dark:bg-[#2F2E2A]">
+                <span id="notif-toggle-knob" class="w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-0"></span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
+              <span class="text-xs font-medium" style="color: var(--text-secondary);">Hora del resumen</span>
+              <input id="notif-time-input" type="time" value="08:00" onchange="updateNotifTime(this.value)"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold tabular-nums border border-[var(--border-subtle)] bg-transparent outline-none" />
+            </div>
+          </div>
+
+          <!-- Vista previa del mensaje -->
+          <div class="rounded-2xl p-3.5 border border-[var(--border-subtle)] space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]" style="color: var(--text-secondary);">
+              <span class="font-medium">Vista previa de hoy</span>
+              <span id="notif-perm-badge" class="px-2 py-0.5 rounded-full border border-[var(--border-subtle)] text-[10px]">Navegador</span>
+            </div>
+            <p id="notif-preview-text" class="text-xs leading-relaxed"></p>
+          </div>
+
+          <!-- Acciones -->
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="testDailyNotification()"
+              class="py-2.5 px-3 rounded-2xl text-xs font-medium bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] active:scale-[0.98] transition">
+              Probar aviso ahora
+            </button>
+            <button type="button" onclick="exportDayToICS()"
+              class="py-2.5 px-3 rounded-2xl text-xs font-medium border border-[var(--border-subtle)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98] transition">
+              Exportar a iPhone (.ics)
+            </button>
+          </div>
+
+          <p class="text-[11px] leading-relaxed px-1" style="color: var(--text-secondary);">
+            Nota: Las notificaciones web llegan automáticamente mientras la app esté abierta. Para recibir avisos nativos en tu iPhone aunque cierres el navegador, usa <strong>Exportar a iPhone (.ics)</strong> y añádelo a Calendario.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONSTANTES, PALETA ORGÁNICA E ICONOS SVG
+       ========================================================================== */
+    const STORAGE_KEY = 'trazo_state_v3';
+    const VIEW_ORDER = ['dia', 'bandeja', 'enfoque'];
+
+    const CATEGORIES = {
+      estudio:  { label: 'Estudio',  color: '#6A84A2', intensive: true,  icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>' },
+      trabajo:  { label: 'Trabajo',  color: '#C48367', intensive: true,  icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path stroke-linecap="round" d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>' },
+      salud:    { label: 'Salud',    color: '#6B8E78', intensive: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/>' },
+      personal: { label: 'Personal', color: '#8E8A81', intensive: false, icon: '<circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20a7 7 0 0114 0"/>' },
+      descanso: { label: 'Descanso', color: '#8E7EA3', intensive: false, icon: '<path stroke-linecap="round" stroke-linejoin="round" d="M18 8h1a3 3 0 010 6h-1M3 8h15v6a5 5 0 01-5 5H8a5 5 0 01-5-5V8z"/>' }
+    };
+
+    const DAY_NAMES_SHORT = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    /* ==========================================================================
+       UTILIDADES DE FECHA Y HORA
+       ========================================================================== */
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function addDaysToKey(key, delta) {
+      const d = parseDateKey(key);
+      d.setDate(d.getDate() + delta);
+      return formatDateKey(d);
+    }
+
+    function getMondayOfWeek(baseDate, weekOffsetNum = 0) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const day = d.getDay(); // 0=Dom..6=Sáb
+      const diff = (day === 0 ? -6 : 1 - day) + weekOffsetNum * 7;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function hhmmToMins(hhmm) {
+      const [h, m] = (hhmm || '09:00').split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function minsToHHMM(totalMins) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
+      const h = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const m = String(clamped % 60).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function formatDuration(mins) {
+      if (mins < 60) return `${mins} min`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m === 0 ? `${h}h` : `${h}h ${m}m`;
+    }
+
+    function uid() {
+      return 'b_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* ==========================================================================
+       ESTADO GLOBAL Y PERSISTENCIA
+       ========================================================================== */
+    let state = {
+      theme: 'light',
+      blocksByDay: {},
+      inbox: [],
+      dailyNotif: {
+        enabled: false,
+        time: '08:00',
+        lastSentDate: ''
+      }
+    };
+
+    let selectedDayKey = getTodayKey();
+    let weekOffset = 0;
+    let currentView = 'dia';
+    let expandedBlockIds = new Set();
+    let toastTimer = null;
+    let bannerTimer = null;
+
+    // Estado del Bottom Sheet de creación/edición
+    let editingBlockId = null;
+    let editingOriginDay = null;
+    let pendingInboxId = null;
+    let selectedCategory = 'estudio';
+    let smartCandidates = [];
+    let smartCandidateIdx = 0;
+
+    // Estado del Temporizador de Enfoque
+    let focusTotalSeconds = 25 * 60;
+    let focusRemainingSeconds = 25 * 60;
+    let focusInterval = null;
+    let focusRunning = false;
+
+    function createSampleData() {
+      const today = getTodayKey();
+      const tomorrow = addDaysToKey(today, 1);
+      return {
+        theme: 'light',
+        blocksByDay: {
+          [today]: [
+            { id: uid(), title: 'Desayuno tranquilo y café', category: 'descanso', start: '08:30', duration: 30, completed: true, subtasks: [] },
+            { id: uid(), title: 'Bloque profundo de estudio', category: 'estudio', start: '09:30', duration: 90, completed: false, subtasks: [{ text: 'Revisar apuntes clave', done: true }, { text: 'Resolver 4 ejercicios', done: false }] },
+            { id: uid(), title: 'Pausa y paseo corto', category: 'salud', start: '11:30', duration: 30, completed: false, subtasks: [] },
+            { id: uid(), title: 'Comida y desconexión', category: 'descanso', start: '14:00', duration: 60, completed: false, subtasks: [] },
+            { id: uid(), title: 'Avanzar proyecto personal', category: 'trabajo', start: '16:30', duration: 90, completed: false, subtasks: [{ text: 'Definir entregable', done: false }] },
+            { id: uid(), title: 'Entrenamiento o estiramientos', category: 'salud', start: '19:00', duration: 45, completed: false, subtasks: [] }
+          ],
+          [tomorrow]: [
+            { id: uid(), title: 'Planificar la mañana', category: 'personal', start: '09:00', duration: 30, completed: false, subtasks: [] },
+            { id: uid(), title: 'Sesión de repaso', category: 'estudio', start: '10:00', duration: 90, completed: false, subtasks: [] },
+            { id: uid(), title: 'Lectura antes de dormir', category: 'descanso', start: '21:30', duration: 30, completed: false, subtasks: [] }
+          ]
+        },
+        inbox: [
+          { id: uid(), title: 'Ordenar apuntes de la semana', category: 'estudio', duration: 45 },
+          { id: uid(), title: 'Preparar mochila para mañana', category: 'personal', duration: 30 }
+        ],
+        dailyNotif: {
+          enabled: false,
+          time: '08:00',
+          lastSentDate: ''
+        }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Ignorar si storage está restringido
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              theme: parsed.theme === 'dark' ? 'dark' : 'light',
+              blocksByDay: parsed.blocksByDay || {},
+              inbox: Array.isArray(parsed.inbox) ? parsed.inbox : [],
+              dailyNotif: {
+                enabled: !!(parsed.dailyNotif && parsed.dailyNotif.enabled),
+                time: (parsed.dailyNotif && parsed.dailyNotif.time) || '08:00',
+                lastSentDate: (parsed.dailyNotif && parsed.dailyNotif.lastSentDate) || ''
+              }
+            };
+          } else {
+            state = createSampleData();
+          }
+        } else {
+          state = createSampleData();
+          saveState();
+        }
+      } catch (err) {
+        state = createSampleData();
+      }
+      applyTheme();
+    }
+
+    function getDayBlocks(dayKey) {
+      const list = state.blocksByDay[dayKey] || [];
+      return list.slice().sort((a, b) => hhmmToMins(a.start) - hhmmToMins(b.start));
+    }
+
+    /* ==========================================================================
+       TEMA, RELOJ, PANTALLA COMPLETA Y TOAST
+       ========================================================================== */
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const svg = document.getElementById('theme-icon-svg');
+      if (svg) {
+        svg.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+          : '<path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>';
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function toggleFullscreenMode() {
+      const isFull = document.body.classList.toggle('fullscreen-mode');
+      const label = document.getElementById('fullscreen-btn-label');
+      if (label) label.textContent = isFull ? 'Vista iPhone' : 'Pantalla completa';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const txt = document.getElementById('toast-text');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function updateClockAndHeader() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const clockEl = document.getElementById('status-clock');
+      if (clockEl) clockEl.textContent = `${hh}:${mm}`;
+
+      const hour = now.getHours();
+      let greeting = 'Buenas noches';
+      if (hour >= 6 && hour < 13) greeting = 'Buenos días';
+      else if (hour >= 13 && hour < 20) greeting = 'Buenas tardes';
+
+      const greetEl = document.getElementById('greeting-label');
+      if (greetEl) greetEl.textContent = greeting;
+
+      const selDate = parseDateKey(selectedDayKey);
+      const headerEl = document.getElementById('month-year-label');
+      if (headerEl) {
+        headerEl.textContent = `${MONTH_NAMES[selDate.getMonth()]} ${selDate.getFullYear()}`;
+      }
+    }
+
+    function toggleQuickMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('quick-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function clearSelectedDay() {
+      state.blocksByDay[selectedDayKey] = [];
+      saveState();
+      renderAll();
+      showToast('Día despejado');
+    }
+
+    function restoreSampleData() {
+      const themeBackup = state.theme;
+      state = createSampleData();
+      state.theme = themeBackup;
+      selectedDayKey = getTodayKey();
+      weekOffset = 0;
+      saveState();
+      applyTheme();
+      renderAll();
+      showToast('Ejemplo restaurado');
+    }
+
+    /* ==========================================================================
+       SEMANAS Y TIRA DE DÍAS (CON BOTONES + SWIPE HORIZONTAL)
+       ========================================================================== */
+    function getWeekContextText(offset) {
+      if (offset === 0) return 'Esta semana';
+      if (offset === 1) return 'Próxima semana';
+      if (offset === -1) return 'Semana pasada';
+      return offset > 0 ? `En ${offset} semanas` : `Hace ${Math.abs(offset)} semanas`;
+    }
+
+    function changeWeek(delta) {
+      weekOffset += delta;
+      // Mover el día seleccionado al mismo día de la nueva semana
+      selectedDayKey = addDaysToKey(selectedDayKey, delta * 7);
+      updateClockAndHeader();
+      renderAll();
+    }
+
+    function jumpToToday() {
+      weekOffset = 0;
+      selectedDayKey = getTodayKey();
+      updateClockAndHeader();
+      renderAll();
+    }
+
+    function selectDay(dayKey) {
+      selectedDayKey = dayKey;
+      updateClockAndHeader();
+      renderAll();
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById('week-strip');
+      if (!strip) return;
+
+      const todayKey = getTodayKey();
+      const monday = getMondayOfWeek(new Date(), weekOffset);
+
+      const ctxLabel = document.getElementById('week-context-label');
+      if (ctxLabel) ctxLabel.textContent = getWeekContextText(weekOffset);
+
+      const jumpBtn = document.getElementById('jump-today-btn');
+      if (jumpBtn) {
+        const isTodaySelected = selectedDayKey === todayKey && weekOffset === 0;
+        jumpBtn.classList.toggle('hidden', isTodaySelected);
+      }
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        const key = formatDateKey(d);
+        const isSelected = key === selectedDayKey;
+        const isToday = key === todayKey;
+        const count = (state.blocksByDay[key] || []).length;
+
+        html += `
+          <button onclick="selectDay('${key}')"
+            class="flex flex-col items-center justify-center py-2 rounded-2xl transition active:scale-95 ${
+              isSelected
+                ? 'bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413] shadow-sm'
+                : 'surface-card hover:opacity-90'
+            }">
+            <span class="text-[10px] font-medium opacity-70">${DAY_NAMES_SHORT[i]}</span>
+            <span class="text-sm font-semibold tabular-nums mt-0.5">${d.getDate()}</span>
+            <span class="w-1 h-1 rounded-full mt-1 ${
+              count > 0
+                ? (isSelected ? 'bg-current opacity-80' : 'bg-[#6B8E78]')
+                : (isToday ? 'bg-[#C48367]' : 'bg-transparent')
+            }"></span>
+          </button>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    function initWeekSwipe() {
+      const strip = document.getElementById('week-strip');
+      if (!strip) return;
+      let startX = null;
+
+      strip.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+
+      strip.addEventListener('touchend', e => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 40) changeWeek(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      strip.addEventListener('mousedown', e => {
+        startX = e.clientX;
+      });
+      window.addEventListener('mouseup', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        startX = null;
+        if (Math.abs(dx) > 45) changeWeek(dx < 0 ? 1 : -1);
+      });
+    }
+
+    /* ==========================================================================
+       CÁPSULA "AHORA" Y LÍNEA DE TIEMPO POR HORAS
+       ========================================================================== */
+    function renderNowCapsule() {
+      const el = document.getElementById('now-capsule');
+      if (!el) return;
+
+      const blocks = getDayBlocks(selectedDayKey);
+      const isToday = selectedDayKey === getTodayKey();
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      if (blocks.length === 0) {
+        el.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider font-medium" style="color: var(--text-secondary);">Resumen</span>
+              <p class="text-sm font-medium mt-0.5">Día completamente libre</p>
+            </div>
+            <button onclick="openBlockSheet()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#1C1B19] dark:bg-[#F3F2EE] text-[#F8F7F4] dark:text-[#141413]">
+              + Planificar
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (isToday) {
+        const current = blocks.find(b => !b.completed && nowMins >= hhmmToMins(b.start) && nowMins < hhmmToMins(b.start) + b.duration);
+        if (current) {
+          const startM = hhmmToMins(current.start);
+          const pct = Math.min(100, Math.max(0, Math.round(((nowMins - startM) / current.duration) * 100)));
+          const left = Math.max(1, startM + current.duration - nowMins);
+          const cat = CATEGORIES[current.category] || CATEGORIES.personal;
+          el.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full now-dot shrink-0" style="background-color: ${cat.color};"></span>
+                  <span class="text-[10px] uppercase tracking-wider font-semibold" style="color: ${cat.color};">Ahora</span>
+                  <span class="text-xs truncate font-semibold">${escapeHtml(current.title)}</span>
+                </div>
+                <span class="text-[11px] tabular-nums shrink-0" style="color: var(--text-secondary);">-${formatDuration(left)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${cat.color};"></div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const next = blocks.find(b => !b.completed && hhmmToMins(b.start) > nowMins);
+        if (next) {
+          const inMins = hhmmToMins(next.start) - nowMins;
+          const cat = CATEGORIES[next.category] || CATEGORIES.personal;
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <span class="text-[10px] uppercase tracking-wider font-medium" style="color: var(--text-secondary);">Siguiente · en ${formatDuration(inMins)}</span>
+                <p class="text-sm font-semibold truncate mt-0.5">${escapeHtml(next.title)}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-xs font-semibold tabular-nums shrink-0" style="background-color: ${cat.color}1F; color: ${cat.color};">${next.start}</span>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      const doneCount = blocks.filter(b => b.completed).length;
+      const totalMins = blocks.reduce((acc, b) => acc + b.duration, 0);
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-medium" style="color: var(--text-secondary);">${isToday ? 'Resto del día libre' : 'Plan del día'}</span>
+            <p class="text-sm font-semibold mt-0.5">${blocks.length} bloques · ${formatDuration(totalMins)}</p>
+          </div>
+          <span class="text-xs font-medium tabular-nums px-2.5 py-1 rounded-full" style="background-color: var(--bg-subtle); color: var(--text-secondary);">${doneCount}/${blocks.length}</span>
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const wrap = document.getElementById('timeline-wrapper');
+      if (!wrap) return;
+
+      const blocks = getDayBlocks(selectedDayKey);
+      const isToday = selectedDayKey === getTodayKey();
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      if (blocks.length === 0) {
+        wrap.innerHTML = `
+          <div class="surface-card rounded-3xl p-8 text-center space-y-3">
+            <div class="w-10 h-10 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--bg-subtle); color: var(--text-secondary);">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <p class="text-sm font-medium">Sin bloques para este día</p>
+            <p class="text-xs" style="color: var(--text-secondary);">Pulsa el botón + para añadir tu primer bloque o usa la ubicación inteligente.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="space-y-2.5">';
+      let nowLineInserted = false;
+
+      function renderNowLine() {
+        return `
+          <div class="flex items-center gap-2 py-1">
+            <span class="text-[10px] font-semibold tabular-nums text-[#C48367] w-11 text-right">${minsToHHMM(nowMins)}</span>
+            <span class="w-2 h-2 rounded-full bg-[#C48367] now-dot shrink-0"></span>
+            <div class="flex-1 h-[1.5px] bg-[#C48367]/60 rounded-full"></div>
+          </div>
+        `;
+      }
+
+      blocks.forEach((b, idx) => {
+        const startM = hhmmToMins(b.start);
+        const endM = startM + b.duration;
+        const cat = CATEGORIES[b.category] || CATEGORIES.personal;
+        const isExpanded = expandedBlockIds.has(b.id);
+
+        // Hueco libre respecto al bloque anterior
+        if (idx > 0) {
+          const prevEnd = hhmmToMins(blocks[idx - 1].start) + blocks[idx - 1].duration;
+          const gap = startM - prevEnd;
+          if (gap >= 30) {
+            if (isToday && !nowLineInserted && nowMins >= prevEnd && nowMins < startM) {
+              html += renderNowLine();
+              nowLineInserted = true;
+            }
+            const suggestedStart = minsToHHMM(prevEnd + (gap >= 45 ? 15 : 0));
+            html += `
+              <div class="flex items-center gap-3 pl-[52px]">
+                <button onclick="openBlockSheet(null, '${suggestedStart}')"
+                  class="w-full py-1.5 px-3 rounded-xl border border-dashed border-[var(--border-subtle)] text-[11px] font-medium flex items-center justify-between hover:border-[#6B8E78] transition"
+                  style="color: var(--text-secondary);">
+                  <span>+ ${formatDuration(gap)} libre</span>
+                  <span class="tabular-nums opacity-70">${minsToHHMM(prevEnd)} – ${b.start}</span>
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        if (isToday && !nowLineInserted && nowMins < startM) {
+          html += renderNowLine();
+          nowLineInserted = true;
+        }
+
+        const isActiveNow = isToday && !b.completed && nowMins >= startM && nowMins < endM;
+        const subtasksHtml = (b.subtasks && b.subtasks.length > 0 && isExpanded)
+          ? `<div class="mt-2.5 pt-2.5 border-t border-[var(--border-subtle)] space-y-1.5">
+              ${b.subtasks.map((st, sIdx) => `
+                <button onclick="toggleSubtask(event, '${b.id}', ${sIdx})" class="w-full flex items-center gap-2 text-left text-xs py-0.5">
+                  <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${st.done ? 'bg-[#6B8E78] border-[#6B8E78] text-white' : 'border-[var(--border-subtle)]'}">
+                    ${st.done ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </span>
+                  <span class="${st.done ? 'line-through opacity-50' : ''}">${escapeHtml(st.text)}</span>
+                </button>
+              `).join('')}
+            </div>`
+          : '';
+
+        html += `
+          <div class="flex items-start gap-3">
+            <!-- Columna de hora -->
+            <div class="w-11 shrink-0 text-right pt-3">
+              <span class="block text-xs font-semibold tabular-nums leading-none">${b.start}</span>
+              <span class="block text-[10px] tabular-nums mt-1" style="color: var(--text-secondary);">${minsToHHMM(endM)}</span>
+            </div>
+
+            <!-- Tarjeta del bloque -->
+            <div onclick="handleBlockClick('${b.id}')"
+              class="flex-1 surface-card rounded-2xl p-3.5 cursor-pointer transition active:scale-[0.99] relative overflow-hidden ${b.completed ? 'opacity-55' : ''}"
+              style="${isActiveNow ? `border-color: ${cat.color};` : ''}">
+              <div class="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full" style="background-color: ${cat.color};"></div>
+
+              <div class="flex items-start justify-between gap-2 pl-1.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="${cat.color}" stroke-width="1.6" viewBox="0 0 24 24">${cat.icon}</svg>
+                    <span class="text-[10px] font-medium" style="color: ${cat.color};">${cat.label}</span>
+                    <span class="text-[10px] tabular-nums" style="color: var(--text-secondary);">· ${formatDuration(b.duration)}</span>
+                  </div>
+                  <p class="text-sm font-medium mt-1 leading-snug ${b.completed ? 'line-through' : ''}">${escapeHtml(b.title)}</p>
+                  ${b.subtasks && b.subtasks.length > 0 && !isExpanded ? `<p class="text-[10px] mt-1" style="color: var(--text-secondary);">${b.subtasks.filter(s => s.done).length}/${b.subtasks.length} subtareas</p>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openBlockSheet('${b.id}', null, event)" title="Editar"
+                    class="w-7 h-7 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition" style="color: var(--text-secondary);">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.1 2.1 0 112.97 2.97L7.5 18.79 3 20l1.21-4.5L16.862 3.487z"/>
+                    </svg>
+                  </button>
+                  <button onclick="toggleBlockComplete(event, '${b.id}')" title="Completar"
+                    class="w-6 h-6 rounded-full border flex items-center justify-center transition ${
+                      b.completed ? 'bg-[#6B8E78] border-[#6B8E78] text-white' : 'border-[var(--border-subtle)]'
+                    }">
+                    ${b.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </button>
+                </div>
+              </div>
+              ${subtasksHtml}
+            </div>
+          </div>
+        `;
+      });
+
+      if (isToday && !nowLineInserted) {
+        html += renderNowLine();
+      }
+
+      html += '</div>';
+      wrap.innerHTML = html;
+    }
+
+    function handleBlockClick(id) {
+      const blocks = state.blocksByDay[selectedDayKey] || [];
+      const b = blocks.find(x => x.id === id);
+      if (!b) return;
+      if (b.subtasks && b.subtasks.length > 0) {
+        if (expandedBlockIds.has(id)) expandedBlockIds.delete(id);
+        else expandedBlockIds.add(id);
+        renderTimeline();
+      } else {
+        openBlockSheet(id);
+      }
+    }
+
+    function toggleBlockComplete(e, id) {
+      e.stopPropagation();
+      const blocks = state.blocksByDay[selectedDayKey] || [];
+      const b = blocks.find(x => x.id === id);
+      if (!b) return;
+      b.completed = !b.completed;
+      saveState();
+      renderAll();
+    }
+
+    function toggleSubtask(e, blockId, subIdx) {
+      e.stopPropagation();
+      const blocks = state.blocksByDay[selectedDayKey] || [];
+      const b = blocks.find(x => x.id === blockId);
+      if (!b || !b.subtasks[subIdx]) return;
+      b.subtasks[subIdx].done = !b.subtasks[subIdx].done;
+      saveState();
+      renderTimeline();
+    }
+
+    /* ==========================================================================
+       MOTOR DE PLANIFICACIÓN INTELIGENTE (CON DESCANSOS)
+       ========================================================================== */
+    function findSmartSlotsForDay(dayKey, duration, category, ignoreBlockId = null) {
+      const blocks = getDayBlocks(dayKey).filter(b => b.id !== ignoreBlockId);
+      const isIntensive = !!(CATEGORIES[category] && CATEGORIES[category].intensive);
+
+      const dayStart = 8 * 60;   // 08:00
+      const dayEnd = 22 * 60;    // 22:00
+      const isToday = dayKey === getTodayKey();
+      const now = new Date();
+      const minStart = isToday ? Math.max(dayStart, Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 15) * 15) : dayStart;
+
+      // Construir intervalos ocupados respetando descansos de 15–30 min alrededor de bloques intensos
+      const busy = blocks.map(b => {
+        const s = hhmmToMins(b.start);
+        const e = s + b.duration;
+        const bIntensive = !!(CATEGORIES[b.category] && CATEGORIES[b.category].intensive);
+        const breakAfter = (bIntensive && isIntensive) ? (b.duration >= 90 ? 30 : 15) : (bIntensive ? 15 : 5);
+        const breakBefore = (bIntensive && isIntensive) ? 15 : 5;
+        return { start: s - breakBefore, end: e + breakAfter, rawEnd: e, bIntensive };
+      });
+
+      const candidates = [];
+      for (let t = minStart; t + duration <= dayEnd; t += 15) {
+        const end = t + duration;
+        const overlaps = busy.some(iv => t < iv.end && end > iv.start);
+        if (overlaps) continue;
+
+        let score = 50;
+        let reason = 'Hueco libre respetando tus descansos';
+
+        // Prioridad de franjas según tipo de tarea
+        if (isIntensive) {
+          if (t >= 9 * 60 && end <= 13 * 60 + 30) {
+            score += 30;
+            reason = 'Franja de alta concentración (mañana) con descanso previo';
+          } else if (t >= 16 * 60 && end <= 19 * 60 + 30) {
+            score += 22;
+            reason = 'Buena franja de enfoque por la tarde tras pausa';
+          }
+        } else if (category === 'salud') {
+          if ((t >= 8 * 60 && t <= 10 * 60) || (t >= 18 * 60 && t <= 20 * 60 + 30)) {
+            score += 25;
+            reason = 'Horario ideal para activar el cuerpo';
+          }
+        }
+
+        // Penalizar hora de comer (14:00 - 15:30) si hay alternativas
+        if (t < 15 * 60 + 30 && end > 14 * 60) {
+          score -= 28;
+          reason = 'Hueco al mediodía (sin otras franjas más despejadas)';
+        }
+
+        // Evitar pegarse demasiado tarde en tareas intensas
+        if (isIntensive && t >= 20 * 60 + 30) {
+          score -= 20;
+        }
+
+        candidates.push({ start: minsToHHMM(t), mins: t, score, reason });
+      }
+
+      // Ordenar por puntuación y filtrar opciones demasiado cercanas entre sí (< 45 min)
+      candidates.sort((a, b) => b.score - a.score || a.mins - b.mins);
+      const distinct = [];
+      for (const c of candidates) {
+        if (distinct.every(d => Math.abs(d.mins - c.mins) >= 45)) {
+          distinct.push(c);
+        }
+        if (distinct.length >= 4) break;
+      }
+      return distinct;
+    }
+
+    function suggestSmartSlot() {
+      const dayKey = document.getElementById('f-date').value || selectedDayKey;
+      const duration = Number(document.getElementById('f-duration').value) || 60;
+      smartCandidates = findSmartSlotsForDay(dayKey, duration, selectedCategory, editingBlockId);
+      smartCandidateIdx = 0;
+
+      const hintBox = document.getElementById('smart-hint-box');
+      const hintText = document.getElementById('smart-hint-text');
+      const altBtn = document.getElementById('smart-alt-btn');
+
+      if (smartCandidates.length === 0) {
+        // Probar en el día siguiente
+        const nextDay = addDaysToKey(dayKey, 1);
+        const nextSlots = findSmartSlotsForDay(nextDay, duration, selectedCategory, null);
+        if (nextSlots.length > 0) {
+          document.getElementById('f-date').value = nextDay;
+          document.getElementById('f-start').value = nextSlots[0].start;
+          smartCandidates = nextSlots;
+          hintBox.classList.remove('hidden');
+          hintText.textContent = `Hoy está lleno. Ubicado mañana a las ${nextSlots[0].start}.`;
+          altBtn.classList.toggle('hidden', nextSlots.length <= 1);
+          showToast(`Movido a mañana (${nextSlots[0].start})`);
+        } else {
+          hintBox.classList.remove('hidden');
+          hintText.textContent = 'No hay huecos libres con esa duración.';
+          altBtn.classList.add('hidden');
+        }
+        return;
+      }
+
+      const pick = smartCandidates[0];
+      document.getElementById('f-start').value = pick.start;
+      hintBox.classList.remove('hidden');
+      hintText.textContent = `${pick.start} · ${pick.reason}`;
+      altBtn.classList.toggle('hidden', smartCandidates.length <= 1);
+    }
+
+    function cycleSmartSuggestion() {
+      if (smartCandidates.length <= 1) return;
+      smartCandidateIdx = (smartCandidateIdx + 1) % smartCandidates.length;
+      const pick = smartCandidates[smartCandidateIdx];
+      document.getElementById('f-start').value = pick.start;
+      document.getElementById('smart-hint-text').textContent = `${pick.start} · ${pick.reason}`;
+    }
+
+    /* ==========================================================================
+       BOTTOM SHEET DE BLOQUES (CREAR / EDITAR)
+       ========================================================================== */
+    function renderCategoryPicker() {
+      const container = document.getElementById('cat-picker');
+      if (!container) return;
+      container.innerHTML = Object.entries(CATEGORIES).map(([key, cat]) => {
+        const active = key === selectedCategory;
+        return `
+          <button type="button" onclick="selectCategory('${key}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border transition"
+            style="${active
+              ? `background-color: ${cat.color}22; border-color: ${cat.color}; color: ${cat.color};`
+              : 'border-color: var(--border-subtle); color: var(--text-secondary);'}">
+            <span class="w-2 h-2 rounded-full" style="background-color: ${cat.color};"></span>
+            ${cat.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(key) {
+      selectedCategory = key;
+      renderCategoryPicker();
+    }
+
+    function openBlockSheet(blockId = null, prefillStart = null, ev = null) {
+      if (ev) ev.stopPropagation();
+      editingBlockId = blockId;
+      editingOriginDay = selectedDayKey;
+      pendingInboxId = null;
+      smartCandidates = [];
+
+      const titleEl = document.getElementById('sheet-title');
+      const dupBtn = document.getElementById('sheet-dup-btn');
+      const delBtn = document.getElementById('sheet-del-btn');
+      const hintBox = document.getElementById('smart-hint-box');
+      if (hintBox) hintBox.classList.add('hidden');
+
+      if (blockId) {
+        const b = (state.blocksByDay[selectedDayKey] || []).find(x => x.id === blockId);
+        if (!b) return;
+        titleEl.textContent = 'Editar bloque';
+        dupBtn.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
+        document.getElementById('f-title').value = b.title;
+        document.getElementById('f-date').value = selectedDayKey;
+        document.getElementById('f-start').value = b.start;
+        document.getElementById('f-duration').value = String(b.duration);
+        document.getElementById('f-subtasks').value = (b.subtasks || []).map(s => s.text).join('\n');
+        selectedCategory = b.category || 'estudio';
+      } else {
+        titleEl.textContent = 'Nuevo bloque';
+        dupBtn.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-date').value = selectedDayKey;
+        document.getElementById('f-start').value = prefillStart || '10:00';
+        document.getElementById('f-duration').value = '60';
+        document.getElementById('f-subtasks').value = '';
+        selectedCategory = 'estudio';
+      }
+
+      renderCategoryPicker();
+      const modal = document.getElementById('sheet-modal');
+      const panel = document.getElementById('sheet-panel');
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('translate-y-full'));
+    }
+
+    function closeBlockSheet() {
+      const modal = document.getElementById('sheet-modal');
+      const panel = document.getElementById('sheet-panel');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => modal.classList.add('hidden'), 320);
+    }
+
+    function saveBlockForm(e) {
+      e.preventDefault();
+      const title = document.getElementById('f-title').value.trim();
+      const targetDay = document.getElementById('f-date').value || selectedDayKey;
+      const start = document.getElementById('f-start').value || '09:00';
+      const duration = Number(document.getElementById('f-duration').value) || 60;
+      const rawSubs = document.getElementById('f-subtasks').value.trim();
+      const subtasks = rawSubs
+        ? rawSubs.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: false }))
+        : [];
+
+      if (!title) return;
+      if (!state.blocksByDay[targetDay]) state.blocksByDay[targetDay] = [];
+
+      if (editingBlockId) {
+        const originList = state.blocksByDay[editingOriginDay] || [];
+        const existingIdx = originList.findIndex(x => x.id === editingBlockId);
+        const prevCompleted = existingIdx >= 0 ? originList[existingIdx].completed : false;
+        if (existingIdx >= 0) originList.splice(existingIdx, 1);
+
+        state.blocksByDay[targetDay].push({
+          id: editingBlockId,
+          title,
+          category: selectedCategory,
+          start,
+          duration,
+          completed: prevCompleted,
+          subtasks
+        });
+        showToast('Bloque actualizado');
+      } else {
+        state.blocksByDay[targetDay].push({
+          id: uid(),
+          title,
+          category: selectedCategory,
+          start,
+          duration,
+          completed: false,
+          subtasks
+        });
+        if (pendingInboxId) {
+          state.inbox = state.inbox.filter(i => i.id !== pendingInboxId);
+          pendingInboxId = null;
+        }
+        showToast('Bloque añadido');
+      }
+
+      selectedDayKey = targetDay;
+      saveState();
+      closeBlockSheet();
+      updateClockAndHeader();
+      renderAll();
+    }
+
+    function duplicateBlockToTomorrow() {
+      if (!editingBlockId) return;
+      const b = (state.blocksByDay[editingOriginDay] || []).find(x => x.id === editingBlockId);
+      if (!b) return;
+      const nextDay = addDaysToKey(editingOriginDay, 1);
+      if (!state.blocksByDay[nextDay]) state.blocksByDay[nextDay] = [];
+      state.blocksByDay[nextDay].push({
+        ...b,
+        id: uid(),
+        completed: false,
+        subtasks: (b.subtasks || []).map(s => ({ text: s.text, done: false }))
+      });
+      saveState();
+      closeBlockSheet();
+      renderAll();
+      showToast('Copiado al día siguiente');
+    }
+
+    function deleteEditingBlock() {
+      if (!editingBlockId) return;
+      state.blocksByDay[editingOriginDay] = (state.blocksByDay[editingOriginDay] || []).filter(x => x.id !== editingBlockId);
+      saveState();
+      closeBlockSheet();
+      renderAll();
+      showToast('Bloque eliminado');
+    }
+
+    /* ==========================================================================
+       BANDEJA (TAREAS SIN HORA + AUTO-PROGRAMACIÓN INTELIGENTE)
+       ========================================================================== */
+    function addInboxTask(e) {
+      e.preventDefault();
+      const input = document.getElementById('inbox-input');
+      const title = input.value.trim();
+      if (!title) return;
+      const category = document.getElementById('inbox-cat').value || 'personal';
+      const duration = Number(document.getElementById('inbox-dur').value) || 60;
+
+      state.inbox.unshift({ id: uid(), title, category, duration });
+      input.value = '';
+      saveState();
+      renderInbox();
+      showToast('Añadido a la Bandeja');
+    }
+
+    function autoScheduleInboxTask(id) {
+      const item = state.inbox.find(i => i.id === id);
+      if (!item) return;
+
+      let targetDay = selectedDayKey;
+      let slots = findSmartSlotsForDay(targetDay, item.duration, item.category);
+      if (slots.length === 0) {
+        targetDay = addDaysToKey(selectedDayKey, 1);
+        slots = findSmartSlotsForDay(targetDay, item.duration, item.category);
+      }
+
+      const start = slots.length > 0 ? slots[0].start : '10:00';
+      if (!state.blocksByDay[targetDay]) state.blocksByDay[targetDay] = [];
+      state.blocksByDay[targetDay].push({
+        id: uid(),
+        title: item.title,
+        category: item.category,
+        start,
+        duration: item.duration,
+        completed: false,
+        subtasks: []
+      });
+
+      state.inbox = state.inbox.filter(i => i.id !== id);
+      selectedDayKey = targetDay;
+      saveState();
+      updateClockAndHeader();
+      renderAll();
+      switchView('dia', true);
+      showToast(`Programado a las ${start}`);
+    }
+
+    function manualScheduleInboxTask(id) {
+      const item = state.inbox.find(i => i.id === id);
+      if (!item) return;
+      openBlockSheet();
+      pendingInboxId = id;
+      document.getElementById('f-title').value = item.title;
+      document.getElementById('f-duration').value = String(item.duration);
+      selectedCategory = item.category;
+      renderCategoryPicker();
+    }
+
+    function deleteInboxTask(id) {
+      state.inbox = state.inbox.filter(i => i.id !== id);
+      saveState();
+      renderInbox();
+    }
+
+    function renderInbox() {
+      const listEl = document.getElementById('inbox-list');
+      const badge = document.getElementById('inbox-count-badge');
+      if (!listEl) return;
+
+      if (badge) badge.textContent = `${state.inbox.length} ${state.inbox.length === 1 ? 'tarea' : 'tareas'}`;
+
+      if (state.inbox.length === 0) {
+        listEl.innerHTML = `
+          <div class="surface-card rounded-2xl p-6 text-center text-xs" style="color: var(--text-secondary);">
+            Tu bandeja está vacía. Mente despejada.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.inbox.map(item => {
+        const cat = CATEGORIES[item.category] || CATEGORIES.personal;
+        return `
+          <div class="surface-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full" style="background-color: ${cat.color};"></span>
+                  <span class="text-[10px] font-medium" style="color: ${cat.color};">${cat.label}</span>
+                  <span class="text-[10px] tabular-nums" style="color: var(--text-secondary);">· ${formatDuration(item.duration)}</span>
+                </div>
+                <p class="text-sm font-medium mt-0.5">${escapeHtml(item.title)}</p>
+              </div>
+              <button onclick="deleteInboxTask('${item.id}')" class="w-6 h-6 rounded-full flex items-center justify-center text-xs opacity-50 hover:opacity-100">✕</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="autoScheduleInboxTask('${item.id}')"
+                class="flex-1 py-1.5 px-3 rounded-xl text-[11px] font-semibold bg-[#6B8E78]/15 text-[#4E705B] dark:text-[#96BA9F] active:scale-95 transition">
+                Auto-programar
+              </button>
+              <button onclick="manualScheduleInboxTask('${item.id}')"
+                class="py-1.5 px-3 rounded-xl text-[11px] font-medium border border-[var(--border-subtle)] active:scale-95 transition" style="color: var(--text-secondary);">
+                Elegir hora
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       MODO ENFOQUE (TEMPORIZADOR CIRCULAR + TONO SUAVE WEB AUDIO)
+       ========================================================================== */
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.45);
+      } catch (err) {
+        // Ignorar si audio está bloqueado
+      }
+    }
+
+    function setFocusMinutes(mins) {
+      if (focusRunning) toggleFocusTimer();
+      focusTotalSeconds = mins * 60;
+      focusRemainingSeconds = mins * 60;
+      renderFocus();
+    }
+
+    function toggleFocusTimer() {
+      if (focusRunning) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+      } else {
+        focusRunning = true;
+        focusInterval = setInterval(() => {
+          focusRemainingSeconds--;
+          if (focusRemainingSeconds <= 0) {
+            focusRemainingSeconds = 0;
+            clearInterval(focusInterval);
+            focusInterval = null;
+            focusRunning = false;
+            playGentleChime();
+            showToast('Sesión de enfoque completada');
+          }
+          renderFocus();
+        }, 1000);
+      }
+      renderFocus();
+    }
+
+    function resetFocusTimer() {
+      if (focusRunning) {
+        clearInterval(focusInterval);
+        focusInterval = null;
+        focusRunning = false;
+      }
+      focusRemainingSeconds = focusTotalSeconds;
+      renderFocus();
+    }
+
+    function renderFocus() {
+      const mm = String(Math.floor(focusRemainingSeconds / 60)).padStart(2, '0');
+      const ss = String(focusRemainingSeconds % 60).padStart(2, '0');
+      const disp = document.getElementById('focus-timer-display');
+      if (disp) disp.textContent = `${mm}:${ss}`;
+
+      const statusEl = document.getElementById('focus-status-label');
+      if (statusEl) statusEl.textContent = focusRunning ? 'En curso · sin distracciones' : 'Listo para empezar';
+
+      const btn = document.getElementById('focus-toggle-btn');
+      if (btn) btn.textContent = focusRunning ? 'Pausar' : 'Iniciar';
+
+      const ring = document.getElementById('focus-ring-progress');
+      if (ring) {
+        const circumference = 2 * Math.PI * 88;
+        const progress = focusTotalSeconds > 0 ? focusRemainingSeconds / focusTotalSeconds : 1;
+        ring.style.strokeDashoffset = String(circumference * (1 - progress));
+      }
+
+      // Mostrar el bloque actual de hoy si existe
+      const titleEl = document.getElementById('focus-task-title');
+      if (titleEl) {
+        const todayBlocks = getDayBlocks(getTodayKey());
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const active = todayBlocks.find(b => !b.completed && nowMins >= hhmmToMins(b.start) && nowMins < hhmmToMins(b.start) + b.duration);
+        titleEl.textContent = active ? active.title : 'Bloque de concentración';
+      }
+
+      document.querySelectorAll('.focus-preset-btn').forEach(b => {
+        const isCurrent = Number(b.dataset.min) * 60 === focusTotalSeconds;
+        b.style.backgroundColor = isCurrent ? 'var(--bg-subtle)' : 'transparent';
+        b.style.color = isCurrent ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN ENTRE VISTAS + SWIPE INTERACTIVO 1:1
+       ========================================================================== */
+    function switchView(viewName, animate = true) {
+      const idx = VIEW_ORDER.indexOf(viewName);
+      if (idx === -1) return;
+      currentView = viewName;
+
+      const track = document.getElementById('views-track');
+      if (track) {
+        track.classList.toggle('is-snapping', animate);
+        track.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.classList.toggle('bg-[#1C1B19]', active);
+        btn.classList.toggle('dark:bg-[#F3F2EE]', active);
+        btn.classList.toggle('text-[#F8F7F4]', active);
+        btn.classList.toggle('dark:text-[#141413]', active);
+        btn.style.color = active ? '' : 'var(--text-secondary)';
+      });
+
+      renderAll();
+    }
+
+    function initTabSwipe() {
+      const viewport = document.getElementById('main-viewport');
+      const track = document.getElementById('views-track');
+      if (!viewport || !track) return;
+
+      let active = false;
+      let startX = 0;
+      let startY = 0;
+      let currentDX = 0;
+      let startTime = 0;
+      let lockedAxis = null;
+
+      function isBlockedTarget(target, isMouse) {
+        if (!target) return true;
+        if (target.closest('#week-strip')) return true;
+        if (target.closest('input, textarea, select')) return true;
+        if (isMouse && target.closest('button')) return true;
+        const sheetOpen = !document.getElementById('sheet-modal').classList.contains('hidden');
+        const notifOpen = !document.getElementById('notif-modal').classList.contains('hidden');
+        return sheetOpen || notifOpen;
+      }
+
+      function onStart(x, y, target, isMouse) {
+        if (isBlockedTarget(target, isMouse)) return;
+        active = true;
+        startX = x;
+        startY = y;
+        currentDX = 0;
+        startTime = Date.now();
+        lockedAxis = null;
+      }
+
+      function onMove(x, y, ev) {
+        if (!active) return;
+        const dx = x - startX;
+        const dy = y - startY;
+
+        if (!lockedAxis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dx) > Math.abs(dy) * 1.1) {
+            lockedAxis = 'x';
+            track.classList.remove('is-snapping');
+          } else {
+            lockedAxis = 'y';
+            active = false;
+            return;
+          }
+        }
+
+        if (lockedAxis === 'x') {
+          if (ev && ev.cancelable) ev.preventDefault();
+          const idx = VIEW_ORDER.indexOf(currentView);
+          const width = viewport.clientWidth || 374;
+
+          let adjustedDX = dx;
+          if ((idx === 0 && dx > 0) || (idx === VIEW_ORDER.length - 1 && dx < 0)) {
+            adjustedDX = dx * 0.28;
+          }
+          currentDX = adjustedDX;
+
+          const basePx = -idx * width;
+          track.style.transform = `translate3d(${basePx + adjustedDX}px, 0, 0)`;
+        }
+      }
+
+      function onEnd() {
+        if (!active) return;
+        active = false;
+        if (lockedAxis !== 'x') return;
+
+        const idx = VIEW_ORDER.indexOf(currentView);
+        const width = viewport.clientWidth || 374;
+        const elapsed = Date.now() - startTime;
+        const fastSwipe = elapsed < 260 && Math.abs(currentDX) > 42;
+        const passedThreshold = Math.abs(currentDX) > width * 0.28;
+
+        let targetIdx = idx;
+        if (passedThreshold || fastSwipe) {
+          if (currentDX < 0 && idx < VIEW_ORDER.length - 1) targetIdx = idx + 1;
+          else if (currentDX > 0 && idx > 0) targetIdx = idx - 1;
+        }
+
+        track.classList.add('is-snapping');
+        switchView(VIEW_ORDER[targetIdx], true);
+      }
+
+      viewport.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        onStart(e.touches[0].clientX, e.touches[0].clientY, e.target, false);
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', e => {
+        if (!active || e.touches.length !== 1) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+
+      viewport.addEventListener('touchend', onEnd, { passive: true });
+      viewport.addEventListener('touchcancel', onEnd, { passive: true });
+
+      viewport.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        onStart(e.clientX, e.clientY, e.target, true);
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!active) return;
+        onMove(e.clientX, e.clientY, e);
+      });
+
+      window.addEventListener('mouseup', onEnd);
+    }
+
+    /* ==========================================================================
+       NOTIFICACIÓN DIARIA Y EXPORTACIÓN A CALENDARIO (.ICS)
+       ========================================================================== */
+    function buildDailySummaryText(dayKey = getTodayKey()) {
+      const blocks = getDayBlocks(dayKey).filter(b => !b.completed);
+      if (blocks.length === 0) {
+        return 'Hoy tienes el día despejado. Aprovecha para planificar en calma.';
+      }
+      const first = blocks[0];
+      const previewList = blocks.slice(0, 3).map(b => `${b.start} ${b.title}`).join(' · ');
+      const extra = blocks.length > 3 ? ` (+${blocks.length - 3} más)` : '';
+      return `${blocks.length} bloques hoy. Empiezas a las ${first.start}: ${previewList}${extra}.`;
+    }
+
+    function openNotifSheet() {
+      const modal = document.getElementById('notif-modal');
+      const panel = document.getElementById('notif-panel');
+      renderNotifSheet();
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => panel.classList.remove('translate-y-full'));
+    }
+
+    function closeNotifSheet() {
+      const modal = document.getElementById('notif-modal');
+      const panel = document.getElementById('notif-panel');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => modal.classList.add('hidden'), 320);
+    }
+
+    function renderNotifSheet() {
+      const enabled = !!(state.dailyNotif && state.dailyNotif.enabled);
+      const time = (state.dailyNotif && state.dailyNotif.time) || '08:00';
+
+      const sw = document.getElementById('notif-toggle-switch');
+      const knob = document.getElementById('notif-toggle-knob');
+      if (sw && knob) {
+        sw.style.backgroundColor = enabled ? '#6B8E78' : '';
+        knob.style.transform = enabled ? 'translateX(20px)' : 'translateX(0)';
+      }
+
+      const timeInput = document.getElementById('notif-time-input');
+      if (timeInput) timeInput.value = time;
+
+      const previewEl = document.getElementById('notif-preview-text');
+      if (previewEl) previewEl.textContent = buildDailySummaryText(getTodayKey());
+
+      const badge = document.getElementById('notif-perm-badge');
+      if (badge) {
+        if (!('Notification' in window)) {
+          badge.textContent = 'Modo in-app';
+        } else if (Notification.permission === 'granted') {
+          badge.textContent = 'Permiso activo';
+        } else if (Notification.permission === 'denied') {
+          badge.textContent = 'Bloqueado';
+        } else {
+          badge.textContent = 'Pendiente';
+        }
+      }
+
+      const dot = document.getElementById('notif-active-dot');
+      if (dot) dot.classList.toggle('hidden', !enabled);
+    }
+
+    async function toggleDailyNotif() {
+      const nextVal = !state.dailyNotif.enabled;
+      if (nextVal && 'Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch (err) {}
+      }
+      state.dailyNotif.enabled = nextVal;
+      saveState();
+      renderNotifSheet();
+      showToast(nextVal ? `Resumen diario activado (${state.dailyNotif.time})` : 'Resumen diario desactivado');
+    }
+
+    function updateNotifTime(val) {
+      if (!val) return;
+      state.dailyNotif.time = val;
+      state.dailyNotif.lastSentDate = '';
+      saveState();
+      renderNotifSheet();
+      showToast(`Hora guardada: ${val}`);
+    }
+
+    function showIosBanner(title, body) {
+      const banner = document.getElementById('ios-notif-banner');
+      if (!banner) return;
+      document.getElementById('ios-notif-title').textContent = title;
+      document.getElementById('ios-notif-body').textContent = body;
+      banner.classList.remove('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+      banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(hideIosBanner, 5500);
+    }
+
+    function hideIosBanner() {
+      const banner = document.getElementById('ios-notif-banner');
+      if (!banner) return;
+      banner.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+      banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+    }
+
+    function triggerSystemNotification(title, body) {
+      showIosBanner(title, body);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body, tag: 'trazo-daily-summary' });
+        } catch (err) {}
+      }
+    }
+
+    async function testDailyNotification() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch (err) {}
+      }
+      renderNotifSheet();
+      closeNotifSheet();
+      setTimeout(() => {
+        triggerSystemNotification('Trazo · Tu plan de hoy', buildDailySummaryText(getTodayKey()));
+      }, 280);
+    }
+
+    function checkScheduledNotification() {
+      if (!state.dailyNotif || !state.dailyNotif.enabled) return;
+      const todayKey = getTodayKey();
+      if (state.dailyNotif.lastSentDate === todayKey) return;
+
+      const now = new Date();
+      const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      if (nowHHMM === state.dailyNotif.time) {
+        state.dailyNotif.lastSentDate = todayKey;
+        saveState();
+        triggerSystemNotification('Trazo · Tu plan de hoy', buildDailySummaryText(todayKey));
+      }
+    }
+
+    function exportDayToICS() {
+      const dayKey = selectedDayKey;
+      const blocks = getDayBlocks(dayKey);
+      const summaryBody = buildDailySummaryText(dayKey).replace(/\n/g, '\\n');
+      const [y, m, d] = dayKey.split('-');
+      const [hh, mm] = (state.dailyNotif.time || '08:00').split(':');
+
+      const pad = n => String(n).padStart(2, '0');
+      const dtStart = `${y}${m}${d}T${pad(hh)}${pad(mm)}00`;
+      const endMins = Number(hh) * 60 + Number(mm) + 15;
+      const dtEnd = `${y}${m}${d}T${pad(Math.floor(endMins / 60))}${pad(endMins % 60)}00`;
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Trazo//Resumen Diario//ES',
+        'BEGIN:VEVENT',
+        `UID:trazo-summary-${dayKey}@trazo.app`,
+        `DTSTART:${dtStart}`,
+        `DTEND:${dtEnd}`,
+        'SUMMARY:Trazo · Tu plan de hoy',
+        `DESCRIPTION:${summaryBody}`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'TRIGGER:PT0M',
+        'DESCRIPTION:Tu plan de hoy en Trazo',
+        'END:VALARM',
+        'END:VEVENT'
+      ];
+
+      blocks.forEach(b => {
+        const sM = hhmmToMins(b.start);
+        const eM = sM + b.duration;
+        const bStart = `${y}${m}${d}T${pad(Math.floor(sM / 60))}${pad(sM % 60)}00`;
+        const bEnd = `${y}${m}${d}T${pad(Math.floor(eM / 60))}${pad(eM % 60)}00`;
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:trazo-${b.id}@trazo.app`,
+          `DTSTART:${bStart}`,
+          `DTEND:${bEnd}`,
+          `SUMMARY:${b.title}`,
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          'TRIGGER:-PT10M',
+          `DESCRIPTION:${b.title}`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      });
+
+      lines.push('END:VCALENDAR');
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `trazo-${dayKey}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Archivo .ics descargado para tu iPhone');
+    }
+
+    /* ==========================================================================
+       RENDER GENERAL E INICIALIZACIÓN
+       ========================================================================== */
+    function renderAll() {
+      renderWeekStrip();
+      renderNowCapsule();
+      renderTimeline();
+      renderInbox();
+      renderFocus();
+      renderNotifSheet();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initWeekSwipe();
+      initTabSwipe();
+      updateClockAndHeader();
+      switchView('dia', false);
+
+      document.addEventListener('click', () => {
+        const menu = document.getElementById('quick-menu');
+        if (menu && !menu.classList.contains('hidden')) {
+          menu.classList.add('hidden');
+        }
+      });
+
+      setInterval(() => {
+        updateClockAndHeader();
+        checkScheduledNotification();
+        if (currentView === 'dia') {
+          renderNowCapsule();
+          renderTimeline();
+        }
+      }, 30000);
+    });
+  </script>
+</body>
+</html>
